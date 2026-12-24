@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GolBolivia Live · Match Radar</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#101e2c;--line:#294052;--lime:#b7f34a;--cyan:#40d9e8;--red:#ff5268;--muted:#91a5b7}
+*{box-sizing:border-box}body{margin:0;background:#07111d;color:#f4f8fb;font:14px/1.4 Inter,system-ui,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{border:1px solid #3b5366;background:#172b3c;color:#f5f8fa;border-radius:8px;padding:9px 12px;cursor:pointer}button:hover{border-color:var(--lime)}button.active{background:#29451c;border-color:var(--lime);color:var(--lime)}
+input{width:100%;background:#081521;border:1px solid #30485b;border-radius:7px;color:white;padding:8px}
+.shell{max-width:1250px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:900;letter-spacing:.08em}.brand span{color:var(--lime)}.pill{font-size:11px;color:var(--lime);border:1px solid #506a37;padding:4px 8px;border-radius:30px}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:16px}.panel{background:linear-gradient(145deg,#122333,#0b1723);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 12px 30px #0005}.panel h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#b9c8d4;margin:0 0 12px}
+.pitch{position:relative;width:100%;aspect-ratio:1.55;background:repeating-linear-gradient(90deg,#14633f 0,#14633f 10%,#175b3b 10%,#175b3b 20%);border:2px solid #b6d4ba;border-radius:8px;overflow:hidden;touch-action:none}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.player{position:absolute;width:27px;height:27px;border-radius:50%;border:2px solid white;display:grid;place-items:center;font-size:10px;font-weight:900;transform:translate(-50%,-50%);cursor:grab;box-shadow:0 2px 7px #0009;touch-action:none;z-index:2}.home{background:#f4f7f8;color:#101820}.away{background:#e94c60;color:white}.player.selected{outline:3px solid var(--lime);outline-offset:2px}.ball{position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #111;transform:translate(-50%,-50%);z-index:4;box-shadow:0 0 0 5px #ffffff40;cursor:grab}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.field{display:grid;gap:5px}.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.help{color:var(--muted);font-size:12px;margin:12px 0 0}
+.score-preview{display:flex;align-items:center;justify-content:space-between;background:#07131f;border:1px solid #2b4052;border-radius:10px;padding:12px;margin-bottom:14px}.team{font-weight:900;font-size:13px}.score{font-size:27px;font-weight:950;letter-spacing:.08em}.timer{color:var(--lime);font:700 13px ui-monospace,monospace}.roster{display:grid;grid-template-columns:1fr 1fr;gap:10px}.roster h3{font-size:11px;color:var(--muted);margin:0 0 6px}.roster button{width:100%;text-align:left;margin:3px 0;padding:7px;font-size:12px}.roster button.current{border-color:var(--lime);color:var(--lime)}
+.hidden{display:none!important}
+body.overlay{background:transparent;overflow:hidden}.broadcast{position:fixed;left:3.2vw;right:3.2vw;bottom:3vh;display:flex;align-items:end;gap:12px;filter:drop-shadow(0 8px 18px #0009)}
+.broadcast .radar-card{width:min(31vw,390px);background:linear-gradient(145deg,#071522f2,#102d3af2);border:1px solid #a6d6d2;border-radius:12px;padding:9px}.radar-title{display:flex;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:.12em;margin-bottom:6px}.radar-title span:last-child{color:var(--lime)}.mini-pitch{position:relative;aspect-ratio:1.6;background:repeating-linear-gradient(90deg,#167148,#167148 12.5%,#12643e 12.5%,#12643e 25%);border:1px solid #c3e5c9;border-radius:5px;overflow:hidden}.mini-pitch svg{position:absolute;inset:0;width:100%;height:100%}.dot{position:absolute;width:9px;height:9px;border:1px solid white;border-radius:50%;transform:translate(-50%,-50%)}.dot.home{background:#fff}.dot.away{background:#f34c60}.dot.ball{width:7px;height:7px;background:#fff;border:1px solid #111}
+.scorebar{min-width:330px;max-width:520px;background:linear-gradient(100deg,#071522f5,#142c3cf5);border:1px solid #9bb9c5;border-left:4px solid var(--lime);border-radius:10px;display:flex;align-items:center;padding:12px 15px;gap:13px}.scorebar .club{flex:1;font-weight:950;font-size:clamp(12px,1.2vw,18px);text-transform:uppercase}.scorebar .club:last-child{text-align:right}.scorebox{font:900 clamp(22px,2.5vw,34px)/1 ui-monospace,monospace;letter-spacing:.1em}.matchtime{position:absolute;bottom:-19px;left:18px;color:#fff;font:800 10px ui-monospace,monospace;letter-spacing:.12em}.possession{display:flex;align-items:center;gap:6px;font-size:10px;color:#eaf4f8;white-space:nowrap}.possession i{width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.shell{padding:12px}.broadcast{left:2vw;right:2vw;bottom:2vh;gap:6px}.broadcast .radar-card{width:38vw;padding:5px}.scorebar{min-width:0;padding:8px;gap:7px}.scorebar .club{font-size:10px}.scorebox{font-size:20px}.possession{font-size:8px}}
+</style>
+</head>
+<body>
+<div id="control" class="shell hidden">
+ <div class="top"><div class="brand">GOLBOLIVIA <span>LIVE</span> / MATCH RADAR</div><span class="pill">HYBRID · BROADCAST</span></div>
+ <div class="layout">
+  <section class="panel">
+   <h2>Radar táctico · arrastra jugadores y balón</h2>
+   <div id="pitch" class="pitch">
+    <svg viewBox="0 0 100 64" preserveAspectRatio="none"><g fill="none" stroke="#d5eee0" stroke-width=".55"><rect x=".5" y=".5" width="99" height="63"/><path d="M50 0V64 M50 21a11 11 0 1 0 0 22a11 11 0 1 0 0-22 M0 14h16v36H0 M100 14H84v36h16 M0 24h5v16H0 M100 24h-5v16h5"/></g></svg>
+    <div id="players"></div><div id="ball" class="ball" aria-label="Balón"></div>
+   </div>
+   <div class="actions"><button id="homePoss" class="active">Posesión local</button><button id="awayPoss">Posesión visitante</button><button id="reset">Reiniciar posiciones</button><button id="openOverlay">Abrir overlay OBS ↗</button></div>
+   <p class="help">Arrastra los círculos para ajustar el radar según la cámara de TV. Selecciona un jugador para marcar quién tiene el balón. Flechas del teclado: mover selección · Shift: movimiento rápido.</p>
+  </section>
+  <aside class="panel">
+   <h2>Marcador y datos del partido</h2>
+   <div class="score-preview"><div class="team" id="homeLabel">LOCAL</div><div class="score"><span id="homeScore">0</span> : <span id="awayScore">0</span></div><div class="team" id="awayLabel">VISITA</div></div>
+   <div class="controls">
+    <div class="field"><label>Equipo local</label><input id="homeName" value="LOCAL"/></div>
+    <div class="field"><label>Equipo visitante</label><input id="awayName" value="VISITANTE"/></div>
+    <div class="field"><label>Goles local</label><input id="homeGoals" type="number" min="0" max="99" value="0"/></div>
+    <div class="field"><label>Goles visita</label><input id="awayGoals" type="number" min="0" max="99" value="0"/></div>
+    <div class="field"><label>Minuto</label><input id="minute" type="number" min="0" max="130" value="0"/></div>
+    <div class="field"><label>Adición</label><input id="added" type="number" min="0" max="30" value="0"/></div>
+   </div>
+   <div class="actions"><button id="goalHome">+ Gol local</button><button id="goalAway">+ Gol visita</button><button id="apply">Actualizar datos</button></div>
+   <h2 style="margin-top:20px">Jugador con balón</h2><div id="selectedInfo" class="help">Ningún jugador seleccionado.</div>
+   <div class="roster"><div><h3>LOCAL · 11</h3><div id="homeRoster"></div></div><div><h3>VISITA · 11</h3><div id="awayRoster"></div></div></div>
+   <p class="help">El modo híbrido de esta primera entrega combina control humano en directo con una interfaz preparada para añadir detección visual. La identificación automática por IA aún no está activada.</p>
+  </aside>
+ </div>
+</div>
+<div id="overlay" class="broadcast hidden">
+ <div class="radar-card"><div class="radar-title"><span>GOLBOLIVIA LIVE · RADAR</span><span id="ovPoss">POSESIÓN LOCAL</span></div><div id="miniPitch" class="mini-pitch"><svg viewBox="0 0 100 64" preserveAspectRatio="none"><g fill="none" stroke="#d5eee0" stroke-width=".65"><rect x=".5" y=".5" width="99" height="63"/><path d="M50 0V64 M50 21a11 11 0 1 0 0 22a11 11 0 1 0 0-22 M0 14h16v36H0 M100 14H84v36h16"/></g></svg><div id="miniDots"></div></div></div>
+ <div class="scorebar"><div class="club" id="ovHome">LOCAL</div><div class="scorebox"><span id="ovHomeScore">0</span>:<span id="ovAwayScore">0</span></div><div class="club" id="ovAway">VISITA</div><div class="matchtime" id="ovTime">0'</div></div>
+</div>
+<script>
+(() => {
+ const channel = 'golbolivia-pes-overlay-v1';
+ const defaults = () => ({home:'LOCAL',away:'VISITANTE',homeGoals:0,awayGoals:0,minute:0,added:0,possession:'home',selected:'h9',ball:{x:48,y:32},players:[
+ ...Array.from({length:11},(_,i)=>({id:'h'+(i+1),team:'home',number:i+1,x:[8,23,23,23,23,43,43,55,68,68,82][i],y:[32,10,24,42,56,18,46,32,16,48,32][i]})),
+ ...Array.from({length:11},(_,i)=>({id:'a'+(i+1),team:'away',number:i+1,x:[92,77,77,77,77,57,57,45,32,32,18][i],y:[32,10,24,42,56,18,46,32,16,48,32][i]}))
+ ]});
+ let state=defaults(),selectedNode=null;
+ const bc = 'BroadcastChannel' in window ? new BroadcastChannel(channel) : null;
+ const $=id=>document.getElementById(id);
+ const send=()=>{localStorage.setItem(channel,JSON.stringify(state));bc?.postMessage(state);render();};
+ const receive=s=>{if(!s||!Array.isArray(s.players))return;state=s;render();};
+ bc&&(bc.onmessage=e=>receive(e.data));
+ window.addEventListener('storage',e=>{if(e.key===channel&&e.newValue){try{receive(JSON.parse(e.newValue))}catch{}}});
+ const clamp=n=>Math.max(2,Math.min(98,n));
+ function nodeDrag(node,get,set){
+  let active=false;
+  node.addEventListener('pointerdown',e=>{active=true;node.setPointerCapture(e.pointerId);e.preventDefault();});
+  node.addEventListener('pointermove',e=>{if(!active)return;const r=$('pitch').getBoundingClientRect();set(clamp((e.clientX-r.left)/r.width*100),clamp((e.clientY-r.top)/r.height*100));send();});
+  node.addEventListener('pointerup',()=>active=false);node.addEventListener('pointercancel',()=>active=false);
+ }
+ function render(){
+  if($('control').classList.contains('hidden')){renderOverlay();return}
+  $('players').innerHTML='';
+  state.players.forEach(p=>{const n=document.createElement('button');n.className='player '+p.team+(state.selected===p.id?' selected':'');n.textContent=p.number;n.style.left=p.x+'%';n.style.top=p.y+'%';n.title=(p.team==='home'?'Local':'Visita')+' #'+p.number;n.addEventListener('click',()=>{state.selected=p.id;state.possession=p.team;send()});nodeDrag(n,null,(x,y)=>{p.x=x;p.y=y});$('players').append(n)});
+  $('ball').style.left=state.ball.x+'%';$('ball').style.top=state.ball.y+'%';nodeDrag($('ball'),null,(x,y)=>{state.ball={x,y}});
+  $('homePoss').classList.toggle('active',state.possession==='home');$('awayPoss').classList.toggle('active',state.possession==='away');
+  const p=state.players.find(x=>x.id===state.selected);$('selectedInfo').textContent=p?'Jugador #'+p.number+' · '+(p.team==='home'?state.home:state.away)+' · tiene el balón':'Balón libre / sin jugador asignado';
+  $('homeRoster').innerHTML='';$('awayRoster').innerHTML='';
+  state.players.forEach(p=>{const b=document.createElement('button');b.textContent='#'+p.number+'  '+(state.selected===p.id?'● EN POSESIÓN':'Seleccionar');b.className=state.selected===p.id?'current':'';b.onclick=()=>{state.selected=p.id;state.possession=p.team;send()};$(p.team==='home'?'homeRoster':'awayRoster').append(b)});
+  $('homeLabel').textContent=state.home;$('awayLabel').textContent=state.away;$('homeScore').textContent=state.homeGoals;$('awayScore').textContent=state.awayGoals;
+  renderOverlay();
+ }
+ function renderOverlay(){
+  $('ovHome').textContent=state.home;$('ovAway').textContent=state.away;$('ovHomeScore').textContent=state.homeGoals;$('ovAwayScore').textContent=state.awayGoals;$('ovTime').textContent=state.minute+"'"+(state.added?' +'+state.added:'');
+  $('ovPoss').textContent='POSESIÓN '+(state.possession==='home'?state.home:state.away);
+  $('miniDots').innerHTML='';
+  state.players.forEach(p=>{const d=document.createElement('span');d.className='dot '+p.team;d.style.left=p.x+'%';d.style.top=p.y+'%';$('miniDots').append(d)});
+  const ball=document.createElement('span');ball.className='dot ball';ball.style.left=state.ball.x+'%';ball.style.top=state.ball.y+'%';$('miniDots').append(ball);
+ }
+ function syncInputs(){state.home=$('homeName').value.trim()||'LOCAL';state.away=$('awayName').value.trim()||'VISITA';state.homeGoals=Number($('homeGoals').value)||0;state.awayGoals=Number($('awayGoals').value)||0;state.minute=Number($('minute').value)||0;state.added=Number($('added').value)||0;send()}
+ function bind(id,fn){$(id).addEventListener('click',fn)}
+ bind('homePoss',()=>{state.possession='home';state.selected=null;send()});bind('awayPoss',()=>{state.possession='away';state.selected=null;send()});
+ bind('goalHome',()=>{$('homeGoals').value=String(Number($('homeGoals').value||0)+1);syncInputs()});bind('goalAway',()=>{$('awayGoals').value=String(Number($('awayGoals').value||0)+1);syncInputs()});bind('apply',syncInputs);
+ bind('reset',()=>{const d=defaults();state.players=d.players;state.ball=d.ball;state.selected=d.selected;send()});
+ bind('openOverlay',()=>window.open(location.pathname+'?view=overlay','golbolivia-overlay'));
+ ['homeName','awayName','homeGoals','awayGoals','minute','added'].forEach(id=>$(id).addEventListener('change',syncInputs));
+ window.addEventListener('keydown',e=>{if($('control').classList.contains('hidden'))return;const p=state.players.find(x=>x.id===state.selected);if(!p)return;const step=e.shiftKey?4:1;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(e.key==='ArrowUp')p.y=clamp(p.y-step);if(e.key==='ArrowDown')p.y=clamp(p.y+step);if(e.key==='ArrowLeft')p.x=clamp(p.x-step);if(e.key==='ArrowRight')p.x=clamp(p.x+step);send()}});
+ const params=new URLSearchParams(location.search),isOverlay=params.get('view')==='overlay';
+ $('overlay').classList.toggle('hidden',!isOverlay);$('control').classList.toggle('hidden',isOverlay);
+ try{const saved=localStorage.getItem(channel);if(saved)receive(JSON.parse(saved))}catch{}
+ if(!isOverlay){$('homeName').value=state.home;$('awayName').value=state.away;$('homeGoals').value=state.homeGoals;$('awayGoals').value=state.awayGoals;$('minute').value=state.minute;$('added').value=state.added;render()}
+ else renderOverlay();
+})();
+</script>
+</body>
+</html>
